@@ -1,0 +1,9 @@
+Why not just use lilypond?
+
+Lilypond is awesome, and most of the time it produces excellent layout without any intervention. However, there are some fields where I find it lacking: input syntax and production of complex world with multiple parts and multiple movements first come to mind, but the apparent lack of composability, not for including an excerpt in a latex booklet, but for filtering and manipulating the lilypond code using external tools.
+
+Lilypond's syntax, while not very complicated, is quite verbose. When writing lilypond files, there's a lot of boilerplate code involved and the syntax requires whitespace between consecutive notes, which gets annoying once you have to enter thousands of notes. In addition, entering things like lyrics or bass figures requires more boilerplate and repetition.
+
+Lilypond also lacks a good way to deal with large scores and preparation of parts for performance. For example, there's no automatic way to extract parts using the lilypond commands line tool, and managing a work containing tens of thousands of notes across multiple parts and movements becomes a non trivial task quite quickly.
+
+Having worked with lilypond to produce scores and performance materials for a number of years, I created a [system](http://github.com/ripple) that allowed me to automatically compose scores and extract parts, using a well-defined directory structure. I eventually added some syntax extensions to provide features like macros for repeating rhythmic patterns, shorthand for grace notes etc. Ripple is also able to produce midi output using a command line switch (compare this to the [Lilypond way](http://www.lilypond.org/doc/v2.18/Documentation/notation/creating-midi-files)).
