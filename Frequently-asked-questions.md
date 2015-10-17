@@ -20,3 +20,15 @@ The lilypond syntax is very expressive and quite complex, and it allows the engr
 - Lilypond has no way to enter repeated rhythmic patterns. When editing baroque music, with its frequent 
   use of sequences and ostinato patterns, having to write <code>c8 d16 e d8 e16 f e8 f16 g</code> sucks.
 
+So the lydown syntax was designed to be a descriptive, rather than imperative, way to write music. In fact, the inspiration for it came for [organ tablature](https://en.wikipedia.org/wiki/Organ_tablature), which was a way to notate music used from the late middle ages up until the 18th century. In organ tablature, pitches are notated as letters, and durations are notated separately, above the pitches, and there are no staves.
+
+So in lydown, what you see is no curly braces, no boilerplate, simply music:
+
+```lydown
+4c'8defgab 1c
+```
+
+The lydown syntax prefers the most concise form of notation, so whitespace between notes is (usually) optional, [accidentals](http://ciconia.github.io/lydown/#accidentals) are needed only when deviating from the key signature, and there's a super efficient way to notate [repeating rhythmic patterns](http://ciconia.github.io/lydown/#repeated-articulation-and-rhythmic-patterns-macros).
+
+
+
