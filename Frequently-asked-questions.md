@@ -1,0 +1,22 @@
+#### Why lydown? Why not just use plain lilypond?
+
+Lilypond is a great tool. It offers a very good engraving (read: usually much better than commercial products) quality, it's free, and the fact that it's a text-based, rather than a WYSIWYG, tool, brings with it [all sorts of benefits](http://lilypondblog.org/2013/07/plain-text-files-in-music/), such as documentation using comments, version control, flexibility in moving between computing platforms and longevity of the source data.
+
+However, lilypond also has some drawbacks, among which: a relatively verbose syntax with a "programming language" feel that can be off-putting for non-hacker musicians; it's kinda slow, so the edit-compile-verify editing cycle can be frustrating; lilypond lacks features such as automatic part extraction, easy generation of MIDI files, and vertical editing. Lilypond is also missing a good way to integrate with software such as editors and conversion tools. For example, currently there's no way to extract the layout information from lilypond, and there's no easy way to tell it to layout only a range of measures.
+
+Lydown provides a solution to some of these problems, and attempts to make the process of engraving music much more efficient and pleasant. Lydown is geared towards writing both [short snippets](https://github.com/ciconia/lydown#hello-world-in-lydown) and [large-scale works](https://github.com/ciconia/music/tree/master/bach/BWV247). It offers easy part-extraction, easy generation of MIDI and even MP3 files, and an efficient proofing mode which significantly speeds up the edit-compile-verify cycle, showing the user only the parts and the measures that were changed.
+
+#### Why does lydown use a different syntax from that of lilypond?
+
+The lilypond syntax is very expressive and quite complex, and it allows the engraving of very complex music. But in my experience, it also has some weaknesses, among which:
+
+- It exhibits a programmer's mindset, with variables, nested structures, and even scheme functions that 
+  can be used to extend functionality. This might not be very intuitive for musicians or musicologists who 
+  are not programmers. Personally, I'd rather not think in terms of nested braces and variables, and 
+  Scheme code gives me a headache :-).
+- Whitespace between notes is obligatory. Having edited about 80 substantial musical works using lilypond 
+  syntax, I have found having to hit the space key hundreds of times per page to be a pain in the thumb 
+  and a significant slowdown.
+- Lilypond has no way to enter repeated rhythmic patterns. When editing baroque music, with its frequent 
+  use of sequences and ostinato patterns, having to write <code>c8 d16 e d8 e16 f e8 f16 g</code> sucks.
+
