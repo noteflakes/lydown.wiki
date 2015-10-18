@@ -52,7 +52,9 @@ So in lydown, the duration comes before the note to which it applies:
 
 Which to my eyes reads much better. There's also another benefit of placing the duration before the note, and it is the use of macros:
 
+```lydown
 {8_16__} cde def efg 4f
+```
 
 #### Why does lydown use pitches and accidentals relative to the key signature?
 
