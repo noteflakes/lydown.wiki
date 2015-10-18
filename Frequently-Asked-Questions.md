@@ -30,5 +30,30 @@ So in lydown, what you see is no curly braces, no boilerplate, simply music:
 
 The lydown syntax prefers the most concise form of notation, so whitespace between notes is (usually) optional, [accidentals](http://ciconia.github.io/lydown/#accidentals) are needed only when deviating from the key signature, and there's a super efficient way to notate [repeating rhythmic patterns](http://ciconia.github.io/lydown/#repeated-articulation-and-rhythmic-patterns-macros).
 
+#### Are there any downsides to using lydown over lilypond?
 
+Yes. Lydown will never be as flexible as lilypond. You can't embed scheme functions in lydown, and anyway lydown hides a lot of implementation details that make it harder to override or extend lilypond's default behaviour. Instead, lydown was designed to meet the needs of most users, and to provide the features needed for 90% of use cases.
 
+So some features needed certain users might not be available in lydown (especially considering that it is still a very young project). For example, lydown currently has no support for hairpin dynamics, tablature, or percussion notation. Lydown currently provides no way to control layout. Users who need these features now are better off staying with plain lilypond.
+
+#### Why does the duration value come before the note name?
+
+In lilypond, the duration value comes after the note to which it applies, but it remains valid until it is changed. So you can say that the duration behaves like a mode, but the mode is specified only after the first note to which it applies, which to me personally seems counter intuitive:
+
+```lilypond
+c4 d8 e f2
+```
+
+So in lydown, the duration comes before the note to which it applies:
+
+```lydown
+4c 8d e 2f
+```
+
+Which to my eyes reads much better. There's also another benefit of placing the duration before the note, and it is the use of macros:
+
+{8_16__} cde def efg 4f
+
+#### Why does lydown use pitches and accidentals relative to the key signature?
+
+There numerous advantages to using diatonic pitches (instead of chromatic): first of all, it is much faster to write:
