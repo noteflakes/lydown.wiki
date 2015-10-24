@@ -32,7 +32,7 @@ lypack install openlilylib # install the openlilylib code, making it available u
 
 - lypack also provides a ruby API for changing lilypond's search path, for installing fonts inside a lilypond installation, etc.
 
-How a package will be implemented:
+#### Package implementation:
 
 - a ruby gem with a name prefixed by <code>lypack-pkg-</code>, e.g. <code>lypack-pkg-openlilylib</code>
 - the package depends on <code>lypack</code>
