@@ -9,7 +9,7 @@
 #### Implementation:
 
 - The installation of packages (including installation of lilypond itself) will be handled by a ruby gem called <code>lypack</code>.
-- the lypack gem will include a binary script called <code>lpm</code> which will be used to manage packages. Sample usage:
+- the lypack gem will include a binary script called <code>lypack</code> which will be used to manage packages. Sample usage:
 
 ```bash
 # lilypond installation
@@ -34,8 +34,8 @@ lypack install openlilylib # install the openlilylib code, making it available u
 
 #### Package implementation:
 
-- a ruby gem with a name prefixed by <code>lypack-pkg-</code>, e.g. <code>lypack-pkg-openlilylib</code>
-- the package depends on <code>lypack</code>
+- a ruby gem with a name prefixed by <code>ly-pkg-</code>, e.g. <code>ly-pkg-openlilylib</code>
+- the package can depend on <code>lypack</code> if it needs to use the lypack API to install stuff.
 - it includes a <code>lypack_files</code> directory with the following structure:
 
 ```
@@ -43,7 +43,8 @@ lypack_files
   fonts # fonts go here
     ...
   lib # lib (includable) files go here
-  setup.rb # a script for custom setup
 ```
+
+- <code>lypack_files/</code>
 
 - the <code>lypack_files</code> directory must be in the gemspec file for the ruby gem.
