@@ -43,8 +43,52 @@ lypack_files
   fonts # fonts go here
     ...
   lib # lib (includable) files go here
+    ...
 ```
 
 - <code>lypack_files/</code>
 
 - the <code>lypack_files</code> directory must be in the gemspec file for the ruby gem.
+
+
+#### File locations
+
+All lypack configuration will be stored in <code>~/.lypack</code>. The actual gems will be stored wherever ruby gems are stored, depending on the user's setup. For fonts, lydown will create symlinks from <code>lypack_files/fonts/*</code> to lilypond's <code>share/lilypond/current/fonts/</code>. For lib files, 
+
+```
+.lypack
+  loader.ly
+  packages
+    lilypond
+      ...
+    openlilylib
+      ...
+    lilyjazz
+
+```
+
+#### How lypack will hook into lilypond
+
+Lypack will need to hook into <code>share/lilypond/current/ly/init.ly</code>, inserting the following before the call to <code>\maininput</code> that processes the user's source files:
+
+```lilypond
+\include ".lypack/loader.ly"
+```
+
+The <code>loader.ly</code> file should define a macro called <code>\package</code>, that should be used to load packages. So a user could write:
+
+```liypond
+\package "openlilylib"
+```
+
+#### Writing a package
+
+Since a lilypond should involve (at least in most cases) writing lilypond code rather than ruby code, lypack can offer commands to create packages. So a package author could write one or more lilypond files, for example:
+
+```
+  mypack.ly
+  ...
+  lypack.yaml
+```
+
+The <code>lypack.yaml</code> file is a manifest containing some info on the package such as its name, the name of the author, a version and other basic stuff that is needed in order to publish a package. Lypack could offer a <code>package</code> command to generate a <code>.gemspec</code> or <code>.gem</code> file, and a <code>publish</code> command to push the gem to rubygems.org. The only thing to remember is that gem publishers need to be signed up on the rubygems website, and need to store their credentials locally.
