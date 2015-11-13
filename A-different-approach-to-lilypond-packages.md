@@ -77,3 +77,19 @@ Lypack will need to hook into <code>share/lilypond/current/ly/init.ly</code>, in
 ```
 
 The <code>loader.ly</code> file should define the <code>\loadPackage</code> macro, that should be used to load packages.
+
+#### How different versions of lilypond are managed
+
+Lypack downloads and installs the relevant files for each version of lilypond into a separate directory, e.g. <code>~/lypack/packages/lilypond/2.19.31</code>. Once the files downloaded and copied, lypack creates a wrapper script at <code>~/bin/lilypond</code> (or any appropriate place depending on the OS).
+
+The wrapper script could also invoke a little helper script to automatically select the correct version of lilypond according to the <code>\version</code> in the <code>.ly</code> source file. But maybe this would introduce usability problems, where users would expect the system to run whatever version they set using lypack.
+
+#### Dealing with a pre-existing installation
+
+Lypack should also be able to use the pre-existing installation of lilypond, in a similar fashion to how rvm does this, so:
+
+```bash
+lypack use lilypond@system
+```
+
+should use the system installed version of lilypond.
