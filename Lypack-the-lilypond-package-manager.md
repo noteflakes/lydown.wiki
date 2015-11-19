@@ -1,4 +1,4 @@
-Ditch ruby gems, just use git for distribution.
+## Lypack - the Lilypond Package Manager
 
 #### User interface:
 
@@ -66,12 +66,12 @@ The <code>loader.ly</code> file should define the <code>\includeOnce</code> macr
 The lilypond wrapper script performs the following action:
 
 - Parse the command line arguments.
+- Generate a session specific filename prefix (or maybe a directory) (<code>session_prefix</code>), in order to prevent race-condition between concurrent invocations of the package loader. This prefix will be included in the names of all temporary files.
 - The specified input file is searched for a <code>\version</code> specifier. If one is found, it is used by the wrapper script to determine which version of lilypond to use. (See section below on selection of lilypond version).
 - The specified input file is searched for calls to <code>\require</code> specifier. Any found instances are added to a list of requested dependencies, both the package name and the version specifier.
-- The specified input is copied to a temporary file, and each <code>\require</code> call is replaced with an <\includeOnce> call with a temporary filename.
+- The specified input file is copied to a temporary file, and each <code>\require</code> call is replaced with an <\includeOnce> call with a temporary filename: <code>&lt;session_prefix&gt;&lt;package_name&gt;</code>
 - Any <code>include</code>d files are also processed as above (recursively).
-- The dependency graph is computed - any package required by the user is also parsed for any dependencies. The dependencies for each package should also be cached in a file, let's call it <code>dependencies.json</code>. Each dependency at a specific version is assigned a temporary filename. That temporary filename would be used to actually <code>\include</code> the package code into the user's files.
-- 
+- The dependency graph is computed - any package required by the user is also parsed for any dependencies. The dependencies for each package should also be cached in a file, let's call it <code>&lt;deps_hash&gt;.json</code>, where <code>deps_hash</code> is a hash of the dependency graph. Once the system resolves the version used for each package, it creates temporary symlinks for each package's <code>package.ly</code> file that refer to the correct version.
 
 #### How different versions of lilypond are managed
 
