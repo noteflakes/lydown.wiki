@@ -53,25 +53,49 @@ For details on package loading see below.
 
 #### How lypack will hook into lilypond
 
+1. Hook on init:
+
 Lypack will need to hook into <code>share/lilypond/current/ly/init.ly</code>, inserting the following before the call to <code>\maininput</code> that processes the user's source files:
 
 ```lilypond
 \include ".lypack/loader.ly"
 ```
 
-The <code>loader.ly</code> file should define the <code>\includeOnce</code> macro, which loads an include file only once.
+The <code>loader.ly</code> file should define the <code>\loadPackage</code> macro, which loads a package.
+
+2. Include from wrapper
+
+Lypack includes the loader when invoking lilypond using command line arguments. If we're using a wrapper anyway, this technique should be preferred because a) we don't need to modify any lilypond installation file; and b) we can create a custom loader file that contains a map of all package versions to be loaded by \loadPackage.
 
 #### How packages are loaded
 
 The lilypond wrapper script performs the following action:
 
 - Parse the command line arguments.
-- Generate a session specific filename prefix (or maybe a directory) (<code>session_prefix</code>), in order to prevent race-condition between concurrent invocations of the package loader. This prefix will be included in the names of all temporary files.
 - The specified input file is searched for a <code>\version</code> specifier. If one is found, it is used by the wrapper script to determine which version of lilypond to use. (See section below on selection of lilypond version).
 - The specified input file is searched for calls to <code>\require</code> specifier. Any found instances are added to a list of requested dependencies, both the package name and the version specifier.
-- The specified input file is copied to a temporary file, and each <code>\require</code> call is replaced with an <\includeOnce> call with a temporary filename: <code>&lt;session_prefix&gt;&lt;package_name&gt;</code>
-- Any <code>include</code>d files are also processed as above (recursively).
-- The dependency graph is computed - any package required by the user is also parsed for any dependencies. The dependencies for each package should also be cached in a file, let's call it <code>&lt;deps_hash&gt;.json</code>, where <code>deps_hash</code> is a hash of the dependency graph. Once the system resolves the version used for each package, it creates temporary symlinks for each package's <code>package.ly</code> file that refer to the correct version.
+- Any <code>\include</code>d files are also processed as above (recursively).
+- The dependency graph is computed - any package required by the user is also parsed for any dependencies. Once the system resolves the version used for each package, it creates a temporary file that includes both the definition of <code>\loadPackage</code> in Scheme, and a Scheme hash table containing a mapping of _requested package with version spec_ to _actual path for package_. So well have something like:
+
+```scheme
+#(begin
+  (define package-refs (make-hash-table))
+  (hash-set! package-refs "lilyjazz@>=0.3" "/Users/sharon/.lypack/packages/lilyjazz@0.4.1")
+  (hash-set! package-refs "lilyjazz@>~>0.4" "/Users/sharon/.lypack/packages/lilyjazz@0.4.1")
+)
+
+loadPackage = #(define-void-function (parser location package)(string?)
+  (let* 
+    (
+      (path (hash-ref package-refs package))
+    )
+    (if #t (begin
+      #{ \include #path #}
+    ))
+  )
+)
+
+```
 
 #### How different versions of lilypond are managed
 
