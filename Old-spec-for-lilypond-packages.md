@@ -1,6 +1,8 @@
+This document is outdated and not valid anymore. For an in-progress spec for the lilypond package manager [[look here|Lilypond-package-manager-spec]].
+
 #### Goals:
 
-- packages that can be installed by the user using a single command, without visiting a sebsite.
+- packages that can be installed by the user using a single command, without visiting a website.
 - piggyback onto rubygems for packaging, distribution and dependency management.
 - provide packages with some hooks for manipulating lilypond, such as locating the lilypond install directory, changing the lilypond include search path etc.
 - installation of lilypond itself and management of lilypond versions.
