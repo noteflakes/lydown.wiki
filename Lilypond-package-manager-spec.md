@@ -76,27 +76,58 @@ The lilypond wrapper script performs the following action:
 - The specified input file is searched for a <code>\version</code> specifier. If one is found, it is used by the wrapper script to determine which version of lilypond to use. (See section below on selection of lilypond version).
 - The specified input file is searched for calls to <code>\require</code> specifier. Any found instances are added to a list of requested dependencies, both the package name and the version specifier.
 - Any <code>\include</code>d files are also processed as above (recursively).
-- The dependency graph is computed - any package required by the user is also parsed for any dependencies. Once the system resolves the version used for each package, it creates a temporary file that includes both the definition of <code>\require</code> in Scheme, and a Scheme hash table containing a mapping of _requested package with version spec_ to _actual path for package_. So well have something like:
+- Any package required by the user is also scanned for any dependencies.
 
-```scheme
+(Scanning both user files and packages for dependencies is a potentially expensive operation. We can attack this in two ways: parallelize it ala lydown, and cache the results of scanning, also ala lydown. The caching works as follows: the file is scanned for <code>\require</code>s and <code>\include</code>s, the results are written to a JSON file carrying a hash of the input file as its name.)
+
+- A dependency graph is created, listing all available versions for each dependency and sub-depepdency.
+- The packager resolves the correct versions to use (see below).
+- The dependency graph is computed - any package required by the user is also parsed for any dependencies. 
+- A temporary <code>.ly</code> file is created that includes:
+  - A Scheme hash table containing a mapping of _requested package with version spec_ to _actual path for package_.
+  - A definition of <code>\require</code> in Scheme, loading packages from the above hash table.
+  - An <code>\include</code> for the user's file.
+
+```lilypond
+% define mapping of requested packages to actual file names
 #(begin
+  ; package-refs is a hash table with an entry for each package reference made
+  ; using \loadPackage, either in user files or in package files (for
+  ; transitive dependencies).
   (define package-refs (make-hash-table))
-  (hash-set! package-refs "lilyjazz@>=0.3" "/Users/sharon/.lypack/packages/lilyjazz@0.4.1")
-  (hash-set! package-refs "lilyjazz@>~>0.4" "/Users/sharon/.lypack/packages/lilyjazz@0.4.1")
+  (hash-set! package-refs "lilyjazz@>=0.3" "/Users/sharon/.lypack/packages/lilyjazz@0.4.1/package.ly")
+  (hash-set! package-refs "lilyjazz@>~>0.4" "/Users/sharon/.lypack/packages/lilyjazz@0.4.1/package.ly")
+  (hash-set! package-refs "ohlala@>=0.3" "/Users/sharon/.lypack/packages/ohlala@0.2/package.ly")
+  
+  ; package-loaded is hash table used for tracking loaded packages, so each
+  ; package is loaded only once.
+  (define package-loaded (make-hash-table))
 )
 
 require = #(define-void-function (parser location package)(string?)
   (let* 
     (
       (path (hash-ref package-refs package))
+      (loaded? (hash-ref package-loaded path))
+      (package-dir (dirname path))
     )
-    (if #t (begin
+    (if (and path (not loaded?)) (begin
+      (if (not (file-exists? path)) (
+        (ly:error "Failed to load package ~a (file not found ~a)" package path)
+      ))
+      (ly:debug "Loaded package ~a at ~a" package package-dir)
+      (hash-set! package-loaded path #t)
       #{ \include #path #}
     ))
   )
 )
 
+#(ly:debug "package loader is ready")
+#(ly:set-option 'relative-includes #t)
+\include "user-file.ly"
 ```
+
+- Finally, lilypond is invoked on the temporary file, and compilation ensues.
 
 #### How versions are resolved
 
