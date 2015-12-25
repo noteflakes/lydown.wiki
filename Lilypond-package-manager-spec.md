@@ -155,3 +155,21 @@ lypack use lilypond@system
 ```
 
 should use the system installed version of lilypond.
+
+#### How lypack installs itself into the user's environment
+
+When lypack is installed or invoked for the first time, it adds the following to the user's <code>~/.bash_profile</code> file:
+
+```bash
+export PATH="$HOME/.lypack/bin:$PATH"
+```
+
+It also makes sure lypack itself (along with its ruby environment and dependencies - if installed as a standalone release) is installed under <code>~/.lypack/system</code> (that is, it copies itself into <code>~/.lypack/system</code>, then executes itself from there. This should also give us the ability to add a <code>lypack update self</code> in order to update the lypack code.
+
+The <code>~/.lypack/bin</code> should contain the following:
+
+- <code>lypack</code>, which is a symlink to <code>~/.lypack/system/bin/lypack</code>
+- <code>lilypond</code>, which is a symlink to <code>~/.lypack/system/bin/lilypond</code>, the lilypond binary wrapper that performs the dependency resolution etc.
+
+
+
